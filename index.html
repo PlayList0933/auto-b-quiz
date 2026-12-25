@@ -761,7 +761,7 @@ function zoom(src){ openModal(`<img src="${src}" alt="放大圖"><div class="row
 $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
 $('#gmodal').addEventListener('click',e=>{ if(e.target.id==='gmodal') closeG(); });
 
-loadDB().then(goHome);
+(function(){ const b=document.createElement('script'); b.src='bridge.js'; b.onload=b.onerror=()=>loadDB().then(goHome); document.head.appendChild(b); })();
 </script>
 </body>
 </html>

@@ -52,6 +52,7 @@ header.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.02em}
 .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
 .progress i{display:block;height:100%;background:var(--brand);transition:width .2s}
 .qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.pill.why{font-weight:700} .why-new{background:#e3f2fd;color:#0d47a1} .why-wrong{background:#fdecea;color:#b71c1c} .why-fixed,.why-right{background:#e8f5e9;color:#1b5e20} .stat b small{font-size:13px;font-weight:600;color:#777}
 .stem{font-size:18px;font-weight:600;margin:0 0 12px} .tg{font-weight:400;color:#5b6b7b}
 .qimg{margin:6px 0 14px;text-align:center}
 .qimg img{max-width:100%;max-height:420px;height:auto;cursor:zoom-in}
@@ -467,6 +468,20 @@ const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
 function qlabel(q){ return `${q.year} 年第 ${q.num} 題`; }
 function fmtDate(t){ const d=new Date(t); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+/* 每題目前的狀態：沒做過／還沒答對（最近一次錯或不會）／錯過但後來答對／一直答對 */
+function qcat(id){ const st=DB.qstats[id]; if(!st||!st.seen) return 'new'; if(st.last===false) return 'wrong'; return st.wrong>0?'fixed':'right'; }
+const WHY={new:'沒做過',wrong:'上次答錯',fixed:'上次答對',right:'上次答對'};
+function progress(){ let done=0,wo=0; QS.forEach(q=>{ const c=qcat(q.id); if(c!=='new') done++; if(c==='wrong') wo++; }); return {done, nw:QS.length-done, wo}; }
+/* 模擬甄試優先出題：30 題沒做過＋20 題還沒答對（一邊不夠由另一邊補），再不夠補「錯過後答對」，最後補「一直答對」（最久沒看到的先）；抽好後打亂 */
+function pickMock(n){
+  const by={new:[],wrong:[],fixed:[],right:[]}; QS.forEach(q=>by[qcat(q.id)].push(q.id));
+  const nw=shuffle(by.new), wr=shuffle(by.wrong);
+  const a=Math.min(nw.length, n-Math.min(20,wr.length)); const b=Math.min(wr.length, n-a);
+  const ids=nw.slice(0,a).concat(wr.slice(0,b));
+  const oldest=arr=>arr.slice().sort((x,y)=>(DB.qstats[x].lastAt||0)-(DB.qstats[y].lastAt||0));
+  for (const id of oldest(by.fixed).concat(oldest(by.right))){ if(ids.length>=n) break; ids.push(id); }
+  return shuffle(ids);
+}
 function wrongEver(){ return QS.filter(q=>(DB.qstats[q.id]?.wrong||0)>0); }
 function wrongOpen(){ return QS.filter(q=>DB.qstats[q.id]?.last===false); }
 function bar(buttons){ const b=$('#bar'), i=$('#barin'); if(!buttons){ b.hidden=true; i.innerHTML=''; return; } b.hidden=false; i.innerHTML=''; buttons.forEach(x=>i.appendChild(x)); }
@@ -484,15 +499,19 @@ function goHome(){
   const last = DB.sessions[DB.sessions.length-1];
   const best = DB.sessions.filter(s=>s.mode==='mock').reduce((m,s)=>Math.max(m,s.score),-1);
   const we = wrongEver().length, wo = wrongOpen().length;
-  const cur = DB.current;
+  const cur = DB.current; const pg = progress();
   let h = topbar('home');
   if (cur && cur.idx < cur.ids.length){
     h += `<div class="card"><h2>上次還沒做完</h2><div class="muted small">${esc(cur.label)}・做到第 ${cur.idx+ (cur.revealed?1:0)} / ${cur.ids.length} 題・答對 ${cur.correct} 題</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" onclick="resume()">繼續作答</button><button class="btn" onclick="discard()">放棄這次</button></div></div>`;
   }
+  h += `<div class="card" id="progress"><h2>我的進度</h2><div class="stats">
+   <div class="stat"><b>${pg.done}<small> / ${QS.length}</small></b><span>做過</span></div><div class="stat"><b>${pg.nw}</b><span>沒做過</span></div><div class="stat"><b>${pg.wo}</b><span>還沒答對</span></div></div>
+   <div class="row" style="margin-top:12px"><button class="btn primary" onclick="start('wrongOpen')" ${pg.wo?'':'disabled'}>只練還沒答對的 ${pg.wo} 題</button></div></div>`;
   h += `<div class="card"><h2>選擇練習方式</h2><div class="muted small">每答一題就揭曉答案與解說。題庫：114、115 年度學科試題，共 ${QS.length} 題。</div><div class="src" style="margin:8px 0 0"><b>答案</b>：官方題庫｜<b>解說</b>：AI 撰寫，非官方，僅供理解</div>
   <div class="modes" style="margin-top:12px">
-   <button class="btn mode" onclick="start('mock')"><span class="ic">50</span><span class="tx"><b>模擬甄試：隨機 50 題</b><span>每題 2 分，60 分及格</span></span></button>
+   <button class="btn mode" onclick="start('mock')"><span class="ic">50</span><span class="tx"><b>模擬甄試 50 題：優先出沒做過和答錯的</b><span>現在沒做過 ${pg.nw} 題、還沒答對 ${pg.wo} 題；每題 2 分，60 分及格</span></span></button>
+   <button class="btn mode" onclick="start('mockr')"><span class="ic">隨</span><span class="tx"><b>純隨機 50 題</b><span>像正式考試一樣隨機出題，用來估實際分數</span></span></button>
    <button class="btn mode" onclick="start('all')"><span class="ic">160</span><span class="tx"><b>全部 160 題</b><span>依題號順序，可隨時結束</span></span></button>
    <button class="btn mode" onclick="start('allr')"><span class="ic">亂</span><span class="tx"><b>全部 160 題（打亂順序）</b><span>避免背選項位置</span></span></button>
    <button class="btn mode" onclick="start('wrong')" ${we?'':'disabled'}><span class="ic">錯</span><span class="tx"><b>錯題練習</b><span>${we?`答錯或不會過 ${we} 題，其中 ${wo} 題最近一次仍沒答對`:'還沒有錯題紀錄'}</span></span></button>
@@ -511,7 +530,8 @@ function topicAcc(t){ let s=0,c=0; QS.forEach(q=>{ if(q.topic!==t) return; const
 /* ---------- 作答 ---------- */
 function start(mode, arg){
   let ids, label;
-  if (mode==='mock'){ ids = shuffle(QS).slice(0,50).map(q=>q.id); label='模擬甄試（隨機 50 題）'; }
+  if (mode==='mock'){ ids = pickMock(50); label='模擬甄試（優先出沒做過和答錯的 50 題）'; }
+  else if (mode==='mockr'){ ids = shuffle(QS).slice(0,50).map(q=>q.id); label='模擬甄試（純隨機 50 題）'; mode='mock'; }
   else if (mode==='all'){ ids = QS.map(q=>q.id); label='全部 160 題'; }
   else if (mode==='allr'){ ids = shuffle(QS).map(q=>q.id); label='全部 160 題（打亂）'; }
   else if (mode==='wrong'){ return pickWrong(); }
@@ -520,7 +540,8 @@ function start(mode, arg){
   else if (mode==='topic'){ const t=TOPICS[arg]; ids = shuffle(QS.filter(q=>q.topic===t)).map(q=>q.id); label='主題：'+t; }
   else if (mode==='ids'){ ids = shuffle(arg); label='錯題練習（指定題目）'; mode='wrongEver'; }
   if (!ids || !ids.length) return;
-  DB.current = {mode, label, ids, idx:0, answers:{}, correct:0, revealed:false, sel:[], startedAt:Date.now()};
+  const why = Object.fromEntries(ids.map(id=>[id, qcat(id)]));   // 出題當下的狀態，作答後也不變
+  DB.current = {mode, label, ids, idx:0, answers:{}, correct:0, revealed:false, sel:[], startedAt:Date.now(), why};
   saveDB(); renderQ();
 }
 function pickWrong(){
@@ -542,7 +563,7 @@ function renderQ(){
   let h = topbar('');
   h += `<div class="muted small" style="display:flex;justify-content:space-between"><span>${esc(c.label)}</span><span>第 ${c.idx+1} / ${c.ids.length} 題・答對 ${c.correct}</span></div>
   <div class="progress"><i style="width:${(c.idx)/c.ids.length*100}%"></i></div>
-  <div class="card"><div class="qhead"><span class="pill gray">${qlabel(q)}</span><span class="pill ${multi?'multi':''}">${multi?'複選（全對才算對）':'單選'}</span><span class="pill gray">${esc(q.topic)}</span></div>
+  <div class="card"><div class="qhead"><span class="pill gray">${qlabel(q)}</span><span class="pill ${multi?'multi':''}">${multi?'複選（全對才算對）':'單選'}</span><span class="pill gray">${esc(q.topic)}</span>${c.why&&c.why[q.id]?`<span class="pill why why-${c.why[q.id]}">${WHY[c.why[q.id]]}</span>`:''}</div>
   <p class="stem">${tg(esc(q.stem))}</p>`;
   if (q.image && IMG[q.image]) h += `<div class="qimg"><img src="${IMG[q.image]}" alt="題目附圖" onclick="zoom(this.src)"></div>`;
   h += `<div class="opts">` + q.options.map((o,i)=>{

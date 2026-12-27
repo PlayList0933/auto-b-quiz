@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>連桿式分離型動力轉向互動圖</title><style>
+body{margin:0;padding:8px;background:#fff;font:17px/1.6 system-ui,"PingFang TC",sans-serif;color:var(--foreground,#171717)}
+.p{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.p input{flex:1;min-width:170px;height:34px;accent-color:#1d4ed8}
+button{font:inherit;font-weight:600;padding:6px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer}
+svg{width:100%;max-width:820px;display:block;background:#fff;border-radius:8px}
+text{font-family:system-ui,"PingFang TC";font-weight:700;font-size:23px;text-anchor:middle}
+.o{fill:none;stroke-width:9;stroke:#cbd5e1}.o.h{stroke:#dc2626;stroke-dasharray:16 10;animation:m .5s linear infinite}
+@keyframes m{to{stroke-dashoffset:-26}}
+#m{font-weight:600;margin:10px 0 0;min-height:3.2em}</style>
+<div class="p"><b>方向盤</b><span>左轉</span><input id="r" type="range" min="-100" max="100" value="0" aria-label="方向盤角度"><span>右轉</span><button id="b">暫停</button></div>
+<svg viewBox="0 0 900 680" role="img" aria-label="從車子上方往下看：直拉桿裡有控制閥，橫拉桿接動力缸活塞桿">
+<text x="450" y="34" fill="#666">從車子正上方往下看，上面是車頭</text>
+<path d="M170 170H730" stroke="#9ca3af" stroke-width="16"/><text x="450" y="150" fill="#6b7280">前軸</text>
+<g id="wl"><rect x="85" y="95" width="56" height="150" rx="14" fill="#374151"/><path d="M141 170H170V270M170 170H250" fill="none" stroke="#6b7280" stroke-width="13"/><circle cx="170" cy="170" r="12"/></g>
+<g id="wr"><rect x="759" y="95" width="56" height="150" rx="14" fill="#374151"/><path d="M759 170H730V270" fill="none" stroke="#6b7280" stroke-width="13"/><circle cx="730" cy="170" r="12"/></g>
+<g id="tr"><path d="M170 270H730" stroke="#1d4ed8" stroke-width="16"/><circle cx="170" cy="270" r="12" fill="#1d4ed8"/><circle cx="730" cy="270" r="12" fill="#1d4ed8"/><text x="560" y="252" fill="#1d4ed8">橫拉桿（連左右輪）</text></g>
+<path id="p1" class="o" d="M282 425H600V382"/><path id="p2" class="o" d="M282 400H480V382"/>
+<path d="M110 412H218" class="o" style="stroke:#dc2626"/><circle cx="85" cy="412" r="34" fill="#fff" stroke="#dc2626" stroke-width="6"/><text x="85" y="420" fill="#dc2626">油泵</text>
+<rect id="c1" x="465" y="322" width="75" height="60" fill="#fff"/><rect id="c2" x="540" y="322" width="75" height="60" fill="#fff"/>
+<rect x="465" y="322" width="150" height="60" rx="4" fill="none" stroke="#1d4ed8" stroke-width="7"/><path d="M618 352H660M660 322V382" stroke="#6b7280" stroke-width="11"/><text x="735" y="350" fill="#6b7280">這端鎖在</text><text x="735" y="378" fill="#6b7280">車上不動</text>
+<g id="ps"><path d="M540 352H405V270" fill="none" stroke="#1d4ed8" stroke-width="11"/><rect x="532" y="327" width="16" height="50" fill="#1d4ed8"/><circle cx="405" cy="270" r="13" fill="#fff" stroke="#1d4ed8" stroke-width="6"/></g>
+<text x="540" y="465" fill="#1d4ed8">動力缸：真正出力推橫拉桿</text>
+<g id="dl"><path d="M250 170V540" stroke="#d97706" stroke-width="16"/><circle cx="250" cy="170" r="12" fill="#d97706"/><rect x="216" y="372" width="68" height="80" rx="8" fill="#fff" stroke="#d97706" stroke-width="7"/><rect id="sp" x="230" y="398" width="40" height="28" fill="#d97706"/><path d="M250 540H330" stroke="#6b7280" stroke-width="13"/><circle cx="250" cy="540" r="12" fill="#d97706"/></g>
+<text x="120" y="480" fill="#b45309">控制閥</text><text x="120" y="508" fill="#b45309">裝在直拉桿裡</text><text x="190" y="340" fill="#b45309" style="text-anchor:end">直拉桿</text>
+<rect x="315" y="500" width="130" height="80" rx="8" fill="#e5e7eb" stroke="#6b7280" stroke-width="5"/><text x="380" y="548" fill="#374151">齒輪箱</text><path d="M445 540H560" stroke="#6b7280" stroke-width="11"/>
+<g id="sw"><circle cx="620" cy="560" r="62" fill="none" stroke="#111" stroke-width="13"/><path d="M558 560H682M620 560V622" stroke="#111" stroke-width="11"/><circle cx="620" cy="498" r="10" fill="#facc15"/></g><text x="620" y="660">方向盤</text>
+</svg><p id="m" aria-live="polite"></p><p style="color:#666;font-size:15px;margin:4px 0 0">這是簡化示意圖，只畫出零件的相對位置和動作方向，不是實車比例。橘色＝控制閥＋直拉桿，藍色＝動力缸＋橫拉桿。</p>
+<script>(()=>{
+const $=i=>document.getElementById(i),r=$('r');let on=true,t0=null,last=0,tm;
+function d(){const v=+r.value,a=v*.22,q=a*Math.PI/180,s=Math.sin(q),c=Math.cos(q),dv=v-last;last=v;
+$('wl').setAttribute('transform','rotate('+a+' 170 170)');$('wr').setAttribute('transform','rotate('+a+' 730 170)');
+$('tr').setAttribute('transform','translate('+(-100*s)+' '+(100*c-100)+')');$('ps').setAttribute('transform','translate('+(-100*s)+' 0)');
+$('dl').setAttribute('transform','translate('+(80*c-80)+' '+80*s+')');$('sw').setAttribute('transform','rotate('+v*1.2+' 620 560)');
+if(Math.abs(dv)>.05){o(dv>0?1:-1);clearTimeout(tm);tm=setTimeout(()=>o(0),350)}}
+function o(k){$('p1').classList.toggle('h',k>0);$('p2').classList.toggle('h',k<0);$('c2').setAttribute('fill',k>0?'#fca5a5':'#fff');$('c1').setAttribute('fill',k<0?'#fca5a5':'#fff');
+$('sp').setAttribute('y',398+k*14);
+$('m').textContent=k>0?'往右轉：直拉桿被往後拉，控制閥打開右邊油路，高壓油把活塞往左推，橫拉桿往左，輪子向右。':k<0?'往左轉：直拉桿被往前推，控制閥打開左邊油路，高壓油把活塞往右推，橫拉桿往右，輪子向左。':'停住不轉：控制閥回到中間，不再加力。'}
+function w(k){return k<.2?k/.2:k<.3?1:k<.7?1-2*(k-.3)/.4:k<.8?-1:-1+(k-.8)/.2}
+function f(t){if(!on)return;t0??=t;r.value=100*w(((t-t0)/12000)%1);d();requestAnimationFrame(f)}
+function s(v){on=v;$('b').textContent=v?'暫停':'自動轉';if(v){t0=null;requestAnimationFrame(f)}}
+r.step='any';r.addEventListener('input',()=>{s(false);d()});$('b').addEventListener('click',()=>s(!on));o(0);d();s(true)})()
+;(function(){const post=()=>parent!==window&&parent.postMessage({abqEmbedH:document.body.getBoundingClientRect().height},'*');addEventListener('load',post);addEventListener('resize',post);new ResizeObserver(post).observe(document.body);post();})();</script>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>交流發電機互動圖</title><style>
+body{margin:0;padding:8px;background:#fff;font:17px/1.6 system-ui,"PingFang TC",sans-serif;color:var(--foreground,#171717)}
+.p{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.p input{flex:1;min-width:170px;height:34px;accent-color:#1d4ed8}
+svg{width:100%;max-width:820px;display:block;background:#fff;border-radius:8px}
+text{font-family:system-ui,"PingFang TC";font-weight:700;font-size:23px;text-anchor:middle}.s{font-size:19px}
+.q{display:grid;grid-template-columns:9.5em 1fr 4.5em;gap:8px 12px;align-items:center;max-width:820px;margin-top:12px;font-weight:600;font-size:16px}
+.t{height:22px;border:2px solid #8888;border-radius:6px;position:relative;overflow:hidden}.t i{position:absolute;left:0;top:0;bottom:0}
+@media(max-width:480px){.q{grid-template-columns:8em 1fr 4em;font-size:14px;gap:8px}}
+#m{font-weight:600;margin:10px 0 0;min-height:3.2em}</style>
+<div class="p"><b>引擎轉速</b><span>慢</span><input id="r" type="range" min="0" max="100" value="25" aria-label="引擎轉速"><span>快</span></div>
+<svg viewBox="0 0 900 640" role="img" aria-label="交流發電機：小電流經碳刷進轉子，大電流從定子線圈經二極體送到電瓶">
+<circle cx="250" cy="300" r="165" fill="#f1f5f9" stroke="#64748b" stroke-width="6"/>
+<g id="co"></g>
+<g id="ro"><rect x="222" y="208" width="56" height="92" rx="8" fill="#dc2626"/><rect x="222" y="300" width="56" height="92" rx="8" fill="#2563eb"/><text x="250" y="245" fill="#fff">N</text><text x="250" y="374" fill="#fff">S</text></g>
+<circle cx="250" cy="300" r="20" fill="#e5e7eb" stroke="#111" stroke-width="5"/>
+<path d="M790 210V60H500M390 60H250V278" fill="none" stroke="#bfdbfe" stroke-width="12"/><path id="fs" d="M790 210V60H500M390 60H250V278" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-dasharray="10 14"/>
+<rect x="390" y="28" width="110" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/><text x="445" y="56" fill="#1d4ed8" class="s">電壓</text><text x="445" y="80" fill="#1d4ed8" class="s">調整器</text>
+<text x="640" y="42" fill="#1d4ed8">小電流（藍）</text>
+<rect x="238" y="252" width="24" height="30" fill="#111"/><text x="120" y="50" fill="#111">黑色小塊＝碳刷</text><text x="120" y="78" fill="#111" class="s">只送小電流進轉子</text>
+<path d="M415 300H520M640 300H725" fill="none" stroke="#fecaca" stroke-width="30"/><path id="fb" d="M415 300H520M640 300H725" fill="none" stroke="#dc2626" stroke-dasharray="20 14"/>
+<rect x="520" y="240" width="120" height="120" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="5"/><path d="M550 268V312L592 290ZM594 268V312M540 290H550M594 290H620" stroke="#b45309" stroke-width="6" fill="#b45309"/><text x="580" y="345" fill="#b45309">二極體</text>
+<rect x="725" y="210" width="130" height="150" rx="8" fill="#374151"/><text x="790" y="280" fill="#fff">電瓶</text><text x="790" y="310" fill="#fff" class="s">和電器</text>
+<text x="565" y="215" class="s" fill="#dc2626">大電流（紅），沒經過碳刷</text>
+<text x="250" y="500" fill="#b45309">外圈＝定子線圈，不動</text><text x="250" y="530" fill="#374151">中間＝轉子（磁鐵），會轉</text>
+<g fill="#fff" stroke="#94a3b8" stroke-width="3"><rect x="430" y="430" width="200" height="100"/><rect x="665" y="430" width="200" height="100"/><path d="M430 480H630M665 480H865"/></g>
+<path id="w1" fill="none" stroke="#dc2626" stroke-width="5"/><path id="w2" fill="none" stroke="#15803d" stroke-width="5"/>
+<text x="530" y="562">線圈送出：交流</text><text x="530" y="588" class="s" fill="#666">方向一直換</text><text x="765" y="562">二極體之後：直流</text><text x="765" y="588" class="s" fill="#666">都同一個方向</text>
+</svg>
+<div class="q"><span>實際輸出電流</span><div class="t"><i id="g1" style="background:#dc2626"></i></div><span id="n1"></span><span>假如不會自我限制</span><div class="t"><i id="g2" style="background:#94a3b8"></i></div><span>一直升</span><span>經過碳刷的電流</span><div class="t"><i style="width:3%;background:#1d4ed8"></i></div><span>約 3 A</span></div>
+<p id="m" aria-live="polite"></p><p style="color:#666;font-size:15px;margin:4px 0 0">這是簡化示意圖，圖上的安培數只是舉例，各車發電機不同。拉動上面的「引擎轉速」看電流怎麼變。</p>
+<script>(()=>{const $=i=>document.getElementById(i),r=$('r');let a=0,h=0,o=0,p=null,I=0;
+let c='';for(let k=0;k<6;k++)c+='<g transform="rotate('+k*60+' 250 300)"><rect id="k'+k+'" x="222" y="146" width="56" height="42" rx="6" fill="#fcd34d" stroke="#b45309" stroke-width="4"/><path d="M236 146V188M250 146V188M264 146V188" stroke="#b45309" stroke-width="4"/></g>';$('co').innerHTML=c;
+function d(){const n=+r.value/100;I=n<.03?0:95*n/Math.sqrt(n*n+.09);$('g1').style.width=I+'%';$('g2').style.width=Math.min(100,n*317)+'%';$('n1').textContent='約 '+Math.round(I)+' A';$('fb').setAttribute('stroke-width',I?5+I/4.5:0);
+$('m').textContent=n<.03?'引擎停了：磁鐵不轉，就沒有電。':n<.35?'磁鐵轉動，掃過外圈的線圈，線圈就生出電。':n<.7?'轉快一點，電流變大，但增加得越來越少。':'轉很快，電流也上不去了：線圈自己擋住。所以不需要電流調整器。'}
+function f(t){const e=Math.min(50,t-(p??t));p=t;const n=+r.value/100;a+=e*n*.35;h+=e*n*.012;o-=e*(n?.02+n*.12:0);$('ro').setAttribute('transform','rotate('+a+' 250 300)');$('fs').setAttribute('stroke-dashoffset',o*.5);$('fb').setAttribute('stroke-dashoffset',o);
+const A=n<.03?0:40,w=.03+n*.07;let x='',y='';for(let i=0;i<=200;i+=3){const u=i*w-h;x+=(i?'L':'M')+(430+i)+' '+(480-A*Math.sin(u));y+=(i?'L':'M')+(665+i)+' '+(480-A*Math.max(...[0,1,2].map(j=>Math.abs(Math.sin(u+j*Math.PI/3)))))}$('w1').setAttribute('d',x);$('w2').setAttribute('d',y);requestAnimationFrame(f)}
+r.addEventListener('input',d);d();requestAnimationFrame(f)})()
+;(function(){const post=()=>parent!==window&&parent.postMessage({abqEmbedH:document.body.getBoundingClientRect().height},'*');addEventListener('load',post);addEventListener('resize',post);new ResizeObserver(post).observe(document.body);post();})();</script>
